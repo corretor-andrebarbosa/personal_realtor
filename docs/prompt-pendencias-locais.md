@@ -82,10 +82,10 @@ mostrar custo por lead por campanha.
 npx wrangler@latest login
 npx wrangler@latest pages project list
 ```
-Identifique o projeto cujo domínio é `andrebarbosaimoveis.com` (ou `*.pages.dev` ligado a ele) e
-confirme o nome com o André. Depois, com o "sim" dele:
+O projeto Pages do site se chama **`personal-realtor`** (confira na lista; o domínio
+`andrebarbosaimoveis.com` está ligado a ele). Depois, com o "sim" dele:
 ```bash
-npx wrangler@latest pages secret put ADS_CONVERSION_FORM --project-name NOME_DO_PROJETO
+npx wrangler@latest pages secret put ADS_CONVERSION_FORM --project-name personal-realtor
 # cole quando pedir: AW-17998623946/ROTULO_DA_ETAPA_2
 ```
 Variáveis novas só valem no próximo deploy. Com o "sim" dele:
@@ -132,8 +132,9 @@ curl -s -X PATCH "https://api.supabase.com/v1/projects/$REF/config/auth" \
 
 ## Etapa 6 — Cloudflare: build "Workers Builds: personal-realtor" falhando (investigar)
 A cada push aparece uma verificação **Workers Builds: personal-realtor** com falha (o site em si é
-publicado pela verificação **Cloudflare Pages**, que passa). Provável: um Worker ligado ao mesmo
-repositório por engano.
+publicado pela verificação **Cloudflare Pages**, que passa). Provável: um **Worker** com o mesmo nome do
+projeto **Pages** (`personal-realtor`) ligado ao mesmo repositório por engano. Atenção redobrada: são
+duas coisas diferentes com o mesmo nome — o Pages é o site e não pode ser tocado.
 1. Só leitura: `npx wrangler@latest deployments list --name personal-realtor` (se falhar, guie pelo
    painel: Workers e Pages → `personal-realtor` → **Builds** → último log).
 2. Mostre o erro do log e explique em 2 linhas. Se for mesmo um Worker sem uso, sugira **desconectar
