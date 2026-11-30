@@ -228,7 +228,9 @@
             prazo: prazo,
             website: form.website.value, // isca para robôs
             pagina: location.pathname,
-            gclid: (window.lpTracking && window.lpTracking.getGclid()) || ''
+            gclid: (window.lpTracking && window.lpTracking.getGclid()) || '',
+            // origem da visita (canal, campanha, cidade) — /sinal.js
+            rastreio: (window.abSinal && window.abSinal.rastreio && window.abSinal.rastreio()) || null
         };
 
         button.disabled = true;
@@ -244,6 +246,7 @@
                 setStatus('Recebido! Vou te chamar em breve. — André', 'ok');
                 form.reset();
                 document.dispatchEvent(new CustomEvent('lp:lead-enviado', { detail: { prazo: prazo, telefone: telefone } }));
+                if (window.abSinal && window.abSinal.evento) window.abSinal.evento('form_submit', { label: 'lp-parque-parahyba-1', property_id: 4 });
             })
             .catch(function () {
                 setStatus('Não foi possível enviar agora. Fale comigo pelo WhatsApp logo abaixo.', 'err');

@@ -7,6 +7,7 @@
 
 import { supabase } from './supabaseClient';
 import { toOpenableUrl } from './floorPlanUtils';
+import { getTracking } from './analytics';
 
 const TABLE = 'property_floor_plans';
 
@@ -32,14 +33,24 @@ const isPermissionError = (error) => {
  */
 export async function requestFloorPlan({ propertyId, name, phone, email, consent, lang }) {
     try {
-        const { data, error } = await supabase.rpc('request_floor_plan', {
+        const params = {
             p_property_id: Number(propertyId),
             p_name: name,
             p_phone: phone,
             p_email: email || null,
             p_consent: consent === true,
             p_lang: lang || 'pt',
-        });
+        };
+        // Origem da visita (Google Ads, orgânico, cidade...) vai junto com o lead.
+        const tracking = getTracking();
+        let { data, error } = await supabase.rpc(
+            'request_floor_plan',
+            tracking ? { ...params, p_rastreio: tracking } : params
+        );
+        // Banco ainda sem o parâmetro de rastreio: repete do jeito antigo.
+        if (error && tracking && error.code === 'PGRST202') {
+            ({ data, error } = await supabase.rpc('request_floor_plan', params));
+        }
 
         if (error) {
             console.warn('[planta baixa] erro ao solicitar:', error.message);

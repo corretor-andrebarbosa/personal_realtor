@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { systemConfig } from '../../system-config';
 
-const LAST_UPDATED = '12 de setembro de 2026';
+const LAST_UPDATED = '"30/11/2026"';
 
 const Section = ({ title, children }) => (
     <section className="mb-8">
@@ -72,7 +72,8 @@ const PrivacyPolicyPage = () => {
                     <p>Coletamos apenas os dados necessários para atender quem visita o site ou busca um imóvel:</p>
                     <ul className="list-disc pl-5 space-y-1">
                         <li><strong>Dados fornecidos por você</strong>: nome, telefone/WhatsApp, e-mail e qualquer informação enviada ao preencher formulários de contato, solicitar informações sobre um imóvel ou falar com a gente pelo WhatsApp/Telegram.</li>
-                        <li><strong>Dados de navegação</strong>: páginas visitadas, imóveis consultados, idioma do navegador e informações técnicas básicas (tipo de dispositivo, origem do acesso), coletadas automaticamente para o funcionamento do site.</li>
+                        <li><strong>Dados de navegação</strong>: páginas visitadas, imóveis consultados, cliques nos botões de contato, idioma do navegador, tipo de aparelho e navegador, origem do acesso (por exemplo: busca no Google, anúncio, rede social ou link compartilhado, incluindo os parâmetros de campanha do link) e localização aproximada (cidade, estado e país), estimada pelo nosso provedor de hospedagem no momento do acesso. <strong>O endereço IP não é armazenado.</strong> Esses dados ficam ligados a um identificador aleatório gerado no seu navegador, sem relação com seu nome ou telefone.</li>
+                        <li><strong>Vínculo com o contato</strong>: se você preencher um formulário ou nos chamar pelo WhatsApp a partir do site (a mensagem leva um código curto, como “cód. K7M2Q”), as visitas anteriores podem ser associadas ao seu contato, para sabermos por onde você conheceu o imóvel e atendê-lo melhor.</li>
                         <li><strong>Preferências</strong>: idioma escolhido e outras preferências salvas localmente no seu navegador, para melhorar sua experiência em visitas futuras.</li>
                     </ul>
                     <p>Não coletamos dados sensíveis (saúde, origem racial, opinião política, religião etc.) nem dados de pagamento — nenhuma transação financeira é processada neste site.</p>
@@ -83,7 +84,7 @@ const PrivacyPolicyPage = () => {
                         <li>Responder mensagens e dúvidas sobre imóveis anunciados;</li>
                         <li>Entrar em contato sobre imóveis compatíveis com o seu interesse;</li>
                         <li>Elaborar propostas, fichas e documentos relacionados a um atendimento solicitado por você;</li>
-                        <li>Melhorar o funcionamento e a experiência de uso do site;</li>
+                        <li>Melhorar o funcionamento e a experiência de uso do site e medir quais canais de divulgação (anúncios, buscas, redes sociais) trazem interessados;</li>
                         <li>Cumprir obrigações legais e regulatórias aplicáveis à atividade de corretagem imobiliária.</li>
                     </ul>
                     <p>
@@ -98,6 +99,7 @@ const PrivacyPolicyPage = () => {
                     <p>Seus dados não são vendidos. Eles podem ser compartilhados apenas com:</p>
                     <ul className="list-disc pl-5 space-y-1">
                         <li><strong>Prestadores de infraestrutura</strong> que armazenam e processam os dados em nosso nome (ex.: Supabase, para banco de dados, e Cloudflare, para hospedagem do site), sempre sob obrigação de confidencialidade;</li>
+                        <li><strong>Google Ads</strong>, quando você chega ao site por um anúncio: o Google usa cookies próprios para medir o resultado da campanha. Se um contato vindo de anúncio avança no atendimento, informamos ao Google apenas o identificador do clique do anúncio (não seu nome, telefone ou e-mail), para que os anúncios sejam exibidos a pessoas com interesse semelhante;</li>
                         <li><strong>WhatsApp e Telegram</strong>, quando você opta por continuar o atendimento por esses canais — nesse caso, o tratamento também segue a política de privacidade do respectivo aplicativo;</li>
                         <li><strong>Parceiros indicados no site</strong> (ex.: despachantes, empresas de financiamento), somente quando você solicitar expressamente uma indicação e autorizar o contato;</li>
                         <li><strong>Autoridades públicas</strong>, quando exigido por lei, ordem judicial ou para exercício regular de direitos.</li>
@@ -107,9 +109,12 @@ const PrivacyPolicyPage = () => {
                 <Section title="5. Cookies e armazenamento local">
                     <p>
                         Usamos armazenamento local do navegador (<em>localStorage</em>) para lembrar preferências
-                        como idioma e sessão de acesso administrativo — não para rastrear você em outros sites.
-                        Você pode limpar esses dados a qualquer momento nas configurações do seu navegador, sem
-                        prejuízo ao uso básico do site.
+                        como idioma e sessão de acesso administrativo, e para guardar o identificador aleatório da
+                        medição de visitas descrita acima — tudo de primeira parte, sem rastrear você em outros sites.
+                        Se o seu navegador enviar o sinal “Do Not Track” ou “Global Privacy Control”, a medição
+                        funciona sem identificador persistente. Os anúncios do Google podem usar cookies do próprio
+                        Google. Você pode limpar esses dados a qualquer momento nas configurações do seu navegador,
+                        sem prejuízo ao uso básico do site.
                     </p>
                 </Section>
 
@@ -118,7 +123,9 @@ const PrivacyPolicyPage = () => {
                         Mantemos seus dados pelo tempo necessário para cumprir a finalidade que motivou a coleta
                         (por exemplo, o período de um atendimento ou negociação) ou pelo prazo exigido por
                         obrigações legais e regulatórias da atividade imobiliária. Após esse período, os dados
-                        são eliminados ou anonimizados, exceto quando a lei exigir sua conservação.
+                        são eliminados ou anonimizados, exceto quando a lei exigir sua conservação. Os dados detalhados
+                        de navegação são apagados automaticamente após 25 meses; de quem se tornou contato, guardamos
+                        apenas o resumo da origem do acesso junto ao cadastro.
                     </p>
                 </Section>
 

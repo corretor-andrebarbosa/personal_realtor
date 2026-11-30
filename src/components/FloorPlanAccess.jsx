@@ -15,6 +15,7 @@ import {
 } from '../lib/floorPlanUtils';
 import { openWhatsApp } from '../whatsapp';
 import { trackAdsConversion } from '../lib/adsConversions';
+import { trackEvent } from '../lib/analytics';
 
 // localStorage pode não existir (aba anônima em alguns navegadores)
 const safeStorage = () => {
@@ -187,6 +188,7 @@ const FloorPlanAccess = ({ property, lang = 'pt', t, authed = false }) => {
       }
       rememberUnlockedFloorPlan(safeStorage(), propertyId, result.url);
       trackAdsConversion('form', propertyLabel);
+      trackEvent('floor_plan', { label: propertyLabel, property_id: propertyId });
       if (!mounted.current) return;
       setUnlockedUrl(result.url);
       setStatus('success');
@@ -204,7 +206,10 @@ const FloorPlanAccess = ({ property, lang = 'pt', t, authed = false }) => {
 
   const handleWhatsApp = () => {
     trackAdsConversion('whatsapp', propertyLabel);
-    openWhatsApp(`${t('fp_whatsapp_message')}: ${property.title || ''}`.trim());
+    openWhatsApp(`${t('fp_whatsapp_message')}: ${property.title || ''}`.trim(), undefined, {
+      label: 'planta_baixa',
+      property_id: property?.id,
+    });
   };
 
   const sending = status === 'sending';

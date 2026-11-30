@@ -14,6 +14,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import { Link } from 'react-router-dom';
 import { useProperties } from '../contexts/PropertyContext';
 import { useDashboardConfig } from '../hooks/useDashboardConfig';
+import { useLeads } from '../contexts/LeadContext';
+import { isOpen, awaitingFirstContact } from '../lib/crm';
 
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Settings as SettingsIcon, User } from 'lucide-react';
@@ -24,6 +26,9 @@ const Dashboard = () => {
     const navigate = useNavigate();
     const [context, setContext] = useState('venda');
     const { properties } = useProperties();
+    const { leads } = useLeads();
+    const leadsAtivos = leads.filter(isOpen).length;
+    const leadsSemResposta = leads.filter(awaitingFirstContact).length;
     const [showProfileMenu, setShowProfileMenu] = useState(false);
 
     const handleLogout = () => {
@@ -206,10 +211,12 @@ const Dashboard = () => {
                     <Link to="/leads" className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between hover:shadow-md transition-shadow">
                         <div className="flex justify-between items-start mb-2">
                             <div className="text-slate-400 bg-slate-50 p-2 rounded-lg"><Users size={20} /></div>
-                            <span className="text-xs text-slate-400 font-medium">do mês</span>
+                            <span className={`text-xs font-bold ${leadsSemResposta ? 'text-red-600' : 'text-slate-400'}`}>
+                                {leadsSemResposta ? `${leadsSemResposta} sem resposta` : 'em andamento'}
+                            </span>
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-slate-800">{currentStats.leads}</p>
+                            <p className="text-2xl font-bold text-slate-800">{leadsAtivos}</p>
                             <p className="text-xs text-slate-500 font-medium">Leads Ativos</p>
                         </div>
                     </Link>

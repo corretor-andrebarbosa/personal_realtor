@@ -28,7 +28,7 @@ import BuscaInteligente from './pages/BuscaInteligente';
 import TabelasVenda from './pages/TabelasVenda';
 import AdminAnalytics from './pages/AdminAnalytics';
 import PortalEntrada from './pages/PortalEntrada';
-import { trackVisit } from './lib/analytics';
+import { trackVisit, markInternalDevice } from './lib/analytics';
 import IntroVideo from './pages/IntroVideo';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -72,6 +72,8 @@ const App = () => {
         if (session) {
             localStorage.setItem('ab-auth-session', JSON.stringify({ timestamp: Date.now() }));
             localStorage.setItem('authToken', session.access_token);
+            // Aparelho do corretor: suas visitas ao site não entram no Analytics.
+            markInternalDevice();
         } else {
             localStorage.removeItem('ab-auth-session');
             localStorage.removeItem('authToken');

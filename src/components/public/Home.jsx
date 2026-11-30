@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useProperties } from '../../contexts/PropertyContext';
-import { useLeads } from '../../contexts/LeadContext';
 
 import { MapPin, ArrowUpRight, Phone, Instagram, Linkedin, MessageCircle, PlayCircle, Star, ShieldCheck, BedDouble, Bath, Car, Menu, X, Facebook, Youtube, User, LayoutDashboard, Settings as SettingsIcon, LogOut, ChevronDown, Loader2, Building2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import PropertyFilters from './PropertyFilters';
 import { openWhatsApp } from '../../whatsapp';
+import { registrarLeadSite } from '../../lib/leadsPublic';
+import { trackEvent } from '../../lib/analytics';
 import { getTelegramUrl } from '../../telegram';
 import { translations } from '../../translations';
 import { systemConfig } from '../../system-config';
@@ -35,7 +36,6 @@ const getYoutubeThumbnail = (url) => {
 
 const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
     const { properties, loading } = useProperties();
-    const { addLead } = useLeads();
     const navigate = useNavigate();
     const [mobileMenu, setMobileMenu] = useState(false);
     const [contactForm, setContactForm] = useState({ name: '', phone: '', interest: '' });
@@ -268,17 +268,18 @@ const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
         if (!contactForm.name.trim() || !contactForm.phone.trim()) return;
         setContactStatus('sending');
         try {
-            await addLead({
+            // Grava pelo banco (função registrar_lead): valida, evita duplicidade e
+            // guarda a origem da visita. Antes ia pelo LeadContext do painel e o
+            // visitante anônimo era barrado pela segurança do banco — o lead se perdia.
+            const result = await registrarLeadSite({
                 name: contactForm.name.trim(),
-                phone: contactForm.phone.trim().replace(/\D/g, ''),
-                interest: contactForm.interest.trim() || 'Site público',
-                status: 'Quente',
-                budget: '',
-                lastContact: 'Agora',
-                archived: false,
-                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(contactForm.name.trim())}&background=cbd5e1&color=334155`,
-                source: 'site',
+                phone: contactForm.phone.trim(),
+                interest: contactForm.interest.trim() || 'Contato pelo site',
+                lang,
+                origin: 'formulario_site',
             });
+            if (!result.ok) throw new Error(result.error);
+            trackEvent('form_submit', { label: 'contato_site' });
             setContactStatus('sent');
             setContactForm({ name: '', phone: '', interest: '' });
             // Também abre WhatsApp para atendimento imediato
@@ -744,7 +745,7 @@ const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    openWhatsApp(`Olá! Tenho interesse no imóvel: ${property.title} - R$ ${(property.price || property.rentalPrice || 0).toLocaleString('pt-BR')}`, settings.whatsapp);
+                                                    openWhatsApp(`Olá! Tenho interesse no imóvel: ${property.title} - R$ ${(property.price || property.rentalPrice || 0).toLocaleString('pt-BR')}`, settings.whatsapp, { label: 'card_imovel', property_id: property.id });
                                                 }}
                                                 className="w-full mt-2 bg-slate-50 text-slate-600 font-bold py-3 rounded-xl border border-slate-200 hover:text-white hover:border-transparent transition-all uppercase text-xs tracking-widest flex items-center justify-center gap-2"
                                                 style={{ '--tw-bg-opacity': 1 }}

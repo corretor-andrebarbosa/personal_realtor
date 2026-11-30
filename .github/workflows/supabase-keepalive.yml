@@ -11,12 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase (properties)
+        env:
+          # Os secrets são opcionais: sem eles, usa o projeto e a chave publicável
+          # que o próprio site já usa (src/lib/supabaseClient.js). Antes, com os
+          # secrets vazios, a URL ficava inválida e o job falhava (curl exit 3).
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://wrvxuzlqxquwbwdgdhxp.supabase.co' }}
+          SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_AA2BO6JhjmcgWVTARQPyDA_pMdiWiwM' }}
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/properties?select=id&limit=1" \
-            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}")
+            "$SUPABASE_URL/rest/v1/properties?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY")
           echo "Supabase respondeu: $STATUS"
           if [ "$STATUS" != "200" ] && [ "$STATUS" != "204" ]; then
-            echo "::warning::Supabase retornou $STATUS — verificar projeto"
+            echo "::error::Supabase retornou $STATUS — verificar projeto"
+            exit 1
           fi
