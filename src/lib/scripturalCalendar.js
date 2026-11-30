@@ -1,17 +1,16 @@
 /**
- * Calendário Escritural Celestial
- * Portado de https://github.com/yashraal/celestial-calendar-clock-converter-c4
+ * Calendário Escritural Celestial — dias de descanso do site (modo manutenção).
+ * Referência: https://github.com/yashraal/celestial-calendar-clock-converter-c4
  *
- * Regra de comprimento mensal (exatamente como o site de referência):
- *   Meses ímpares  (1,3,5,7,9,11) = 30 dias
- *   Meses pares    (2,4,6,8,10,12) = 29 dias
- *   Mês 13 (ano bissexto)          = 30 dias
+ * Meses pela lua cheia REAL (src/lib/luaCheia.js), regra confirmada por André em "30/11/2026":
+ *   lua cheia antes de 12:00 (horário de Brasília) → esse mesmo dia é o dia 1;
+ *   lua cheia a partir de 12:00                     → o dia seguinte é o dia 1.
+ *   Cada mês tem 29 ou 30 dias, conforme a distância entre duas luas cheias.
+ *   (Antes era uma conta fixa — mês ímpar 30 dias, par 29 — que já tinha
+ *   atrasado um dia: marcava "25/11/2026" como dia 1 do mês 8, e não "24/11/2026".)
  *
- * Anos bissextos (13 meses): ano 6000, depois a cada 3 anos (6003, 6006 …)
- *
- * Âncoras confirmadas no código-fonte de referência:
- *   Ano 6000, Mês 1, Dia 1 = 13/04/2025
- *   Ano 6001, Mês 1, Dia 1 = 02/05/2026
+ * Anos de 13 meses: 6000 e, a partir dele, a cada 3 anos (6003, 6006 …), como no site de referência.
+ * Datas conferidas: ano 6000 = "13/04/2025", ano 6001 = "02/05/2026", mês 8 de 6001 = "24/11/2026".
  *
  * Dias que ativam o descanso:
  *   Lua Nova : dia 1 de cada mês
@@ -22,6 +21,7 @@
  */
 
 import SunCalc from 'suncalc';
+import { dataEscritural, isoParaDiaNum, diaNumParaIso } from './luaCheia.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -29,103 +29,25 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const LAT = -7.12;
 const LON = -34.86;
 
-// Âncoras (mesmo valor do site de referência)
-const ANCHOR_6000_ISO = '2025-04-13'; // Ano 6000, Mês 1, Dia 1
-const ANCHOR_6001_ISO = '2026-05-02'; // Ano 6001, Mês 1, Dia 1
-
-// ─── Funções de data UTC ───────────────────────────────────────────────────
-
-function isoToDayNum(iso) {
-    const [y, m, d] = iso.split('-').map(Number);
-    return Math.floor(Date.UTC(y, m - 1, d) / MS_PER_DAY);
-}
-
-function dayNumToISO(dayNum) {
-    const d = new Date(dayNum * MS_PER_DAY);
-    return [
-        d.getUTCFullYear(),
-        String(d.getUTCMonth() + 1).padStart(2, '0'),
-        String(d.getUTCDate()).padStart(2, '0'),
-    ].join('-');
-}
-
-// ─── Regras do calendário escritural ──────────────────────────────────────
-
-function isLeapYear(scriptYear) {
-    if (scriptYear === 6000) return true;
-    if (scriptYear === 6001) return false;
-    return (scriptYear - 6000) % 3 === 0;
-}
-
-// Comprimento mensal conforme o site de referência: ímpar=30, par=29, mês 13=30
-function getMonthLength(monthIndex) {
-    if (monthIndex === 13) return 30;
-    return (monthIndex % 2 === 1) ? 30 : 29;
-}
-
-function daysInScripturalYear(scriptYear) {
-    const maxM = isLeapYear(scriptYear) ? 13 : 12;
-    let total = 0;
-    for (let m = 1; m <= maxM; m++) total += getMonthLength(m);
-    return total; // 354 comum, 384 bissexto
-}
-
-// ─── Construção do calendário ──────────────────────────────────────────────
-
-let _calendar = null;
-
-function buildCalendar() {
-    if (_calendar) return _calendar;
-
-    const months = [];
-
-    // Ponto de partida: âncora de 2026 (ano 6001, mês 1)
-    const anchorDayNum = isoToDayNum(ANCHOR_6001_ISO);
-
-    // Recua 2 anos escriturais para cobrir 2025 e datas anteriores
-    let startDayNum = anchorDayNum;
-    let year = 6001;
-    const backYears = 2;
-    for (let i = 0; i < backYears; i++) {
-        year--;
-        startDayNum -= daysInScripturalYear(year);
-    }
-    let month = 1;
-
-    // Gera 72 meses (~6 anos, para cobrir o passado e o futuro)
-    for (let i = 0; i < 72; i++) {
-        const maxM = isLeapYear(year) ? 13 : 12;
-        const length = getMonthLength(month);
-        months.push({ year, month, startDayNum, length });
-        startDayNum += length;
-        month++;
-        if (month > maxM) { month = 1; year++; }
-    }
-
-    _calendar = months;
-    return months;
-}
-
-function findMonth(dayNum) {
-    const months = buildCalendar();
-    for (let i = months.length - 1; i >= 0; i--) {
-        if (dayNum >= months[i].startDayNum) return months[i];
-    }
-    return null;
-}
+const isoToDayNum = isoParaDiaNum;
+const dayNumToISO = diaNumParaIso;
 
 // ─── API pública ───────────────────────────────────────────────────────────
+
+/**
+ * Data escritural de uma data civil ISO ("AAAA-MM-DD").
+ * @returns {{ year: number, month: number, day: number, monthLength: number }}
+ */
+export function getScripturalDate(iso) {
+    const r = dataEscritural(isoToDayNum(iso));
+    return { year: r.ano, month: r.mes, day: r.dia, monthLength: r.tamanho };
+}
 
 /**
  * Verifica se uma data ISO (UTC) é dia de descanso escritural.
  */
 export function checkDay(iso) {
-    const dayNum = isoToDayNum(iso);
-    const m = findMonth(dayNum);
-    if (!m) return { isRestDay: false };
-
-    const dayInMonth = dayNum - m.startDayNum + 1;
-    if (dayInMonth < 1 || dayInMonth > m.length) return { isRestDay: false };
+    const { month, day: dayInMonth } = getScripturalDate(iso);
 
     // Lua Nova (Dia 1)
     if (dayInMonth === 1) {
@@ -138,13 +60,13 @@ export function checkDay(iso) {
     }
 
     // Festas do Mês 1 (Abib)
-    if (m.month === 1) {
+    if (month === 1) {
         if (dayInMonth === 14) return { isRestDay: true, name: 'Pesach', startsAtSunset: true };
         if (dayInMonth === 21) return { isRestDay: true, name: 'Chag HaMatzot (último dia)' };
     }
 
     // Festas do Mês 7
-    if (m.month === 7) {
+    if (month === 7) {
         if (dayInMonth === 1)  return { isRestDay: true, name: 'Yom Teruah' };
         // Yom Kippur: começa no pôr do sol do Dia 9 e termina no pôr do sol do Dia 10
         if (dayInMonth === 10) return { isRestDay: true, name: 'Yom Kippur', startsAtPrevDaySunset: true, endsAtSunset: true };

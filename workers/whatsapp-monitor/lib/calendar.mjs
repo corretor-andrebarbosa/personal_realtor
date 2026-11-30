@@ -1,83 +1,27 @@
 import SunCalc from 'suncalc';
+import { dataEscritural, isoParaDiaNum, diaNumParaIso } from './luaCheia.mjs';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const LAT = -7.12;
 const LON = -34.86;
 
-// Mesma regra de src/lib/scripturalCalendar.js (site) e do calendário de referência:
-//   meses ímpares = 30 dias, meses pares = 29 dias, mês 13 (ano bissexto) = 30 dias
-//   anos bissextos: 6000, depois a cada 3 anos (6003, 6006 …)
-const ANCHOR_ISO = '2026-05-02'; // Ano 6001, Mês 1, Dia 1
-const ANCHOR_YEAR = 6001;
-const MONTHS_TO_GENERATE = 72;
+// Meses pela lua cheia real (./luaCheia.mjs — cópia idêntica de src/lib/luaCheia.js do site):
+//   lua cheia antes de 12:00 (horário de Brasília) → esse dia é o dia 1; a partir de 12:00 → o seguinte.
+//   Anos de 13 meses: 6000 e a cada 3 anos. Mesma regra de src/lib/scripturalCalendar.js.
+const isoToDayNum = isoParaDiaNum;
+const dayNumToISO = diaNumParaIso;
 
-function isoToDayNum(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return Math.floor(Date.UTC(y, m - 1, d) / MS_PER_DAY);
-}
-
-function dayNumToISO(n) {
-  const d = new Date(n * MS_PER_DAY);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-}
-
-function isLeapYear(scriptYear) {
-  if (scriptYear === 6000) return true;
-  if (scriptYear === 6001) return false;
-  return (scriptYear - 6000) % 3 === 0;
-}
-
-function monthLength(month) {
-  if (month === 13) return 30;
-  return month % 2 === 1 ? 30 : 29;
-}
-
-function daysInYear(scriptYear) {
-  const maxM = isLeapYear(scriptYear) ? 13 : 12;
-  let total = 0;
-  for (let m = 1; m <= maxM; m++) total += monthLength(m);
-  return total;
-}
-
-let _calendar = null;
-function buildCalendar() {
-  if (_calendar) return _calendar;
-  const months = [];
-  // Recua 2 anos escriturais a partir da âncora, como no site
-  let start = isoToDayNum(ANCHOR_ISO), year = ANCHOR_YEAR, month = 1;
-  for (let i = 0; i < 2; i++) { year--; start -= daysInYear(year); }
-  for (let i = 0; i < MONTHS_TO_GENERATE; i++) {
-    const maxM = isLeapYear(year) ? 13 : 12;
-    const length = monthLength(month);
-    months.push({ year, month, startDayNum: start, length });
-    start += length;
-    if (++month > maxM) { month = 1; year++; }
-  }
-  return (_calendar = months);
-}
-
-function findMonth(dayNum) {
-  const months = buildCalendar();
-  for (let i = months.length - 1; i >= 0; i--)
-    if (dayNum >= months[i].startDayNum) return months[i];
-  return null;
-}
-
-function checkDay(iso) {
-  const dayNum = isoToDayNum(iso);
-  const m = findMonth(dayNum);
-  if (!m) return { isRestDay: false };
-  const d = dayNum - m.startDayNum + 1;
-  if (d < 1 || d > m.length) return { isRestDay: false };
+export function checkDay(iso) {
+  const { mes, dia: d } = dataEscritural(isoToDayNum(iso));
 
   if (d === 1) return { isRestDay: true, name: 'Lua Nova' };
   if ([8, 15, 22, 29].includes(d)) return { isRestDay: true, name: 'Shabbat' };
 
-  if (m.month === 1) {
+  if (mes === 1) {
     if (d === 14) return { isRestDay: true, name: 'Pesach', startsAtSunset: true };
     if (d === 21) return { isRestDay: true, name: 'Chag HaMatzot (último dia)' };
   }
-  if (m.month === 7) {
+  if (mes === 7) {
     if (d === 1)  return { isRestDay: true, name: 'Yom Teruah' };
     if (d === 10) return { isRestDay: true, name: 'Yom Kippur' };
     // Sukkot (15-21) é festa, mas com trabalho permitido: não pausa o monitor
