@@ -503,6 +503,18 @@ create table if not exists public.ads_conversion_exports (
 comment on table public.ads_conversion_exports is
   'Conversões offline (lead qualificado / venda) a enviar ao Google Ads pelo script. exported_at preenchido após o envio.';
 
+-- utm_campaign pode vir como ID da campanha ({campaignid} no sufixo do Google Ads):
+-- troca pelo nome que o script do Google Ads mandou em ads_costs.
+create or replace function public.crm_nome_campanha(p text)
+returns text language sql stable security definer set search_path = '' as $$
+  select case when p is null then null
+              else coalesce((select c.campaign_name from public.ads_costs c
+                              where c.campaign_id = p and c.campaign_name is not null
+                              order by c.day desc limit 1), p) end;
+$$;
+revoke all on function public.crm_nome_campanha(text) from public, anon;
+grant execute on function public.crm_nome_campanha(text) to authenticated;
+
 -- -----------------------------------------------------------------------------
 -- 8) Segurança (RLS): só o admin lê/escreve; o site anônimo usa só as funções
 -- -----------------------------------------------------------------------------
@@ -928,7 +940,7 @@ begin
   end if;
 
   v_origem := privado.rotulo_canal(l.channel)
-           || coalesce(' · campanha ' || nullif(l.utm_campaign, ''), '')
+           || coalesce(' · campanha ' || public.crm_nome_campanha(nullif(l.utm_campaign, '')), '')
            || case when l.channel in ('organico','referencia','social','ia','portal')
                    then coalesce(' (' || public.crm_host(l.referrer) || ')', '') else '' end;
   v_local := concat_ws(' · ',
@@ -1279,7 +1291,7 @@ begin
       end if;
       v_txt := '💬 <b>Clique no WhatsApp do site</b>'
             || E'\n📣 ' || privado.html(privado.rotulo_canal(v_sess.channel)
-                                        || coalesce(' · campanha ' || v_sess.campaign, '')
+                                        || coalesce(' · campanha ' || public.crm_nome_campanha(v_sess.campaign), '')
                                         || coalesce(' (' || v_sess.referrer_host || ')', ''))
             || coalesce(E'\n📍 ' || privado.html(nullif(concat_ws('/', v_sess.city, v_sess.region_code), '')), '')
             || coalesce(E'\n🏡 ' || privado.html(v_titulo), coalesce(E'\n📄 ' || privado.html(v_path), ''))
@@ -1731,10 +1743,12 @@ begin
                count(*) as sessoes, count(distinct s.lead_id) as leads
           from s group by 1, 2, 3 order by 4 desc limit 20) x),
     'campanhas', (select coalesce(jsonb_agg(x order by x.sessoes desc), '[]'::jsonb) from (
-        select coalesce(s.campaign, case when s.channel = 'google_ads' then '(sem nome — Google Ads)' end) as campanha,
+        select coalesce(public.crm_nome_campanha(s.campaign),
+                        case when s.channel = 'google_ads' then '(sem nome — configure o sufixo de URL)' end) as campanha,
                s.channel as canal, count(*) as sessoes,
                (select count(*) from ld where ld.utm_campaign is not distinct from s.campaign and ld.channel = s.channel) as leads,
-               (select coalesce(sum(c.cost), 0) from custo c where c.campaign_name = s.campaign) as custo
+               (select coalesce(sum(c.cost), 0) from custo c
+                 where s.campaign is not null and (c.campaign_name = s.campaign or c.campaign_id = s.campaign)) as custo
           from s where s.campaign is not null or s.channel in ('google_ads','pago_busca','pago_social','pago_outros')
          group by s.campaign, s.channel order by 3 desc limit 20) x),
     'custos', (select jsonb_build_object(
@@ -1745,7 +1759,8 @@ begin
     'custos_campanhas', (select coalesce(jsonb_agg(x order by x.custo desc), '[]'::jsonb) from (
         select c.campaign_name as campanha, sum(c.cost) as custo, sum(c.clicks) as cliques,
                sum(c.impressions) as impressoes, sum(c.conversions) as conversoes,
-               (select count(*) from ld where ld.channel = 'google_ads' and ld.utm_campaign = c.campaign_name) as leads
+               (select count(*) from ld where ld.channel = 'google_ads'
+                   and (ld.utm_campaign = c.campaign_name or ld.utm_campaign = max(c.campaign_id))) as leads
           from custo c group by c.campaign_name) x),
     'paginas_entrada', (select coalesce(jsonb_agg(x order by x.sessoes desc), '[]'::jsonb) from (
         select s.landing_page as pagina, count(*) as sessoes, count(distinct s.lead_id) as leads,

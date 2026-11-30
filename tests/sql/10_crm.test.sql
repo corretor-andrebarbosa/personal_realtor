@@ -188,6 +188,8 @@ select pg_temp.ok((select jsonb_array_length(public.ads_sincronizar(:'chave',
                    '[{"date":"2026-11-29","campaign_id":"123","campaign_name":"pipa-golf","impressions":1000,"clicks":50,"cost":"87.35","conversions":2}]')->'conversoes') = 2),
                   'custos gravados e 2 conversões a enviar');
 select pg_temp.ok((select cost = 87.35 from public.ads_costs where campaign_id = '123'), 'custo da campanha gravado');
+select pg_temp.ok(public.crm_nome_campanha('123') = 'pipa-golf' and public.crm_nome_campanha('outra') = 'outra',
+                  'ID da campanha ({campaignid}) vira o nome da campanha');
 select pg_temp.ok((public.ads_confirmar(:'chave', (select jsonb_agg(jsonb_build_object('lead_id', lead_id, 'nome', conversion_name)) from public.ads_conversion_exports))->>'confirmadas')::int = 2,
                   'conversões confirmadas');
 select pg_temp.ok((select jsonb_array_length(public.ads_sincronizar(:'chave', '[]')->'conversoes') = 0), 'nada reenviado');
