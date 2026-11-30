@@ -5,8 +5,11 @@
  * `privado.descanso`. As automações do banco (avisos no Telegram, lembretes,
  * resumo diário) consultam essa tabela para não disparar nada nesses períodos.
  *
- * Uso:   npm run gerar:descanso            (cobre de hoje até o fim do calendário)
- *        npm run gerar:descanso -- --anos 3 (limita a cobertura)
+ * Uso:   npm run gerar:descanso            (cobre 4 anos a partir de hoje)
+ *        npm run gerar:descanso -- --anos 6 (muda a cobertura)
+ *
+ * Os meses seguem a lua cheia real (src/lib/luaCheia.js): lua cheia antes de 12:00
+ * (Brasília) → esse dia é o dia 1; a partir de 12:00 → o dia seguinte.
  *
  * Regras (idênticas a getTodayStatus):
  *   - o dia escritural começa na alvorada; um dia de descanso vai da alvorada
@@ -64,24 +67,15 @@ export function gerarJanelas(diaInicial, diaFinal) {
     return unidas;
 }
 
-/** Último dia coberto pelo calendário (checkDay devolve sempre false depois dele). */
-function ultimoDiaCoberto(apartirDe) {
-    let ultimo = apartirDe;
-    for (let n = apartirDe; n < apartirDe + 365 * 12; n++) {
-        if (checkDay(isoDoDia(n)).isRestDay) ultimo = n;
-    }
-    return ultimo;
-}
-
 function sqlTexto(v) {
     return "'" + String(v).replace(/'/g, "''") + "'";
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
     const idx = process.argv.indexOf('--anos');
-    const anos = idx > -1 ? Number(process.argv[idx + 1]) : null;
+    const anos = idx > -1 ? Number(process.argv[idx + 1]) : 4;
     const hoje = Math.floor(Date.now() / DIA_MS) - 2;
-    const limite = anos ? hoje + Math.round(anos * 365) : ultimoDiaCoberto(hoje);
+    const limite = hoje + Math.round(anos * 365);
     const janelas = gerarJanelas(hoje, limite);
     if (!janelas.length) {
         console.error('Nenhuma janela gerada — o calendário não cobre o período pedido.');
