@@ -368,7 +368,7 @@ const PropertyDetails = () => {
     const text = `Olá! Tenho interesse no imóvel: ${property.title} - R$ ${price.toLocaleString('pt-BR')}`;
     const whatsapp = localStorage.getItem('ab-whatsapp') || systemConfig.whatsappNumber;
     trackAdsConversion('whatsapp', property.slug || String(property.id));
-    openWhatsApp(text, whatsapp);
+    openWhatsApp(text, whatsapp, { label: property.slug || String(property.id), property_id: property.id });
   };
 
   const handleTelegram = () => {
@@ -387,7 +387,7 @@ const PropertyDetails = () => {
         ? `Olá! Gostaria de falar por ligação no WhatsApp sobre o imóvel: ${property.title}`
         : 'Olá! Gostaria de falar por ligação no WhatsApp.';
       trackAdsConversion('whatsapp', property?.slug || String(property?.id || ''));
-      openWhatsApp(text, whatsapp);
+      openWhatsApp(text, whatsapp, { label: 'ligacao', property_id: property?.id });
     } else {
       alert('Número de telefone não configurado. Vá em Configurações para definir.');
     }

@@ -36,3 +36,7 @@
 # Landing page Apto Parque Parahyba 1 — imagens WebP com nome fixo
 /apto-parque-parahyba-1/assets/*
   Cache-Control: public, max-age=604800
+
+# Rastreador próprio — cache curto para atualizações chegarem rápido
+/sinal.js
+  Cache-Control: public, max-age=3600
