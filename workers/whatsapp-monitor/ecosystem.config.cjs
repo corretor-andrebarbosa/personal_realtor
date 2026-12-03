@@ -1,26 +1,16 @@
 // pm2 start ecosystem.config.cjs
-// Para iniciar ambos: pm2 start ecosystem.config.cjs
-// Para iniciar só um:  pm2 start ecosystem.config.cjs --only wa-grupo
+// Um único monitor no número 8008 (5583996828008): grupos de corretores e mensagens diretas.
+// Usa a sessão já pareada com o 8008 (.baileys_auth_dms). Se pedir QR, escaneie com o celular do 8008.
+// Grupos monitorados: variável WA_GROUPS no .env (vazio = todos os grupos do 8008).
 module.exports = {
   apps: [
     {
-      // Monitora o grupo Corretores Autônomos JP com o número 5450
-      name: 'wa-grupo',
-      script: 'index.mjs',
-      cwd: __dirname,
-      env: {
-        WA_AUTH_DIR: '.baileys_auth_grupo',
-        WA_MODE: 'group',
-      },
-    },
-    {
-      // Monitora DMs diretos recebidos no número 8008
-      name: 'wa-dms',
+      name: 'wa-8008',
       script: 'index.mjs',
       cwd: __dirname,
       env: {
         WA_AUTH_DIR: '.baileys_auth_dms',
-        WA_MODE: 'dm',
+        WA_MODE: 'all',
         WA_PHONE: '5583996828008',
         PORT: '3001',
       },

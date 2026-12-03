@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useProperties } from '../../contexts/PropertyContext';
+import { usePartners } from '../../contexts/PartnerContext';
 
 import { MapPin, ArrowUpRight, Phone, Instagram, Linkedin, MessageCircle, PlayCircle, Star, ShieldCheck, BedDouble, Bath, Car, Menu, X, Facebook, Youtube, User, LayoutDashboard, Settings as SettingsIcon, LogOut, ChevronDown, Loader2, Building2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -36,6 +37,9 @@ const getYoutubeThumbnail = (url) => {
 
 const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
     const { properties, loading } = useProperties();
+    // Link "Parceiros" só aparece quando há pelo menos um parceiro ativo cadastrado.
+    const { partners = [] } = usePartners() || {};
+    const temParceiros = partners.some(p => p.status === 'active');
     const navigate = useNavigate();
     const [mobileMenu, setMobileMenu] = useState(false);
     const [contactForm, setContactForm] = useState({ name: '', phone: '', interest: '' });
@@ -321,7 +325,7 @@ const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
                     <a href="#vender" className="hover:text-amber-500 transition-colors font-semibold text-amber-600"><TT k="sell_badge" /></a>
                     <a href="#contato" className="hover:text-[#166b9c] transition-colors"><TT k="nav_contact" /></a>
                     <Link to="/blog" className="hover:text-[#166b9c] transition-colors">Blog</Link>
-                    <Link to="/parceiros" className="hover:text-[#166b9c] transition-colors">Parceiros</Link>
+                    {temParceiros && <Link to="/parceiros" className="hover:text-[#166b9c] transition-colors">Parceiros</Link>}
 
                     <div className="flex items-center gap-4 pl-4 border-l border-slate-200">
                         {settings.socials.instagram && (
@@ -425,7 +429,7 @@ const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
                         <a href="#vender" onClick={() => setMobileMenu(false)} className="text-lg font-bold text-amber-600 py-2 border-b border-slate-100"><TT k="sell_badge" /></a>
                         <a href="#contato" onClick={() => setMobileMenu(false)} className="text-lg font-bold text-slate-700 py-2 border-b border-slate-100"><TT k="nav_contact" /></a>
                         <Link to="/blog" onClick={() => setMobileMenu(false)} className="text-lg font-bold text-slate-700 py-2 border-b border-slate-100">Blog</Link>
-                        <Link to="/parceiros" onClick={() => setMobileMenu(false)} className="text-lg font-bold text-slate-700 py-2 border-b border-slate-100">Parceiros</Link>
+                        {temParceiros && <Link to="/parceiros" onClick={() => setMobileMenu(false)} className="text-lg font-bold text-slate-700 py-2 border-b border-slate-100">Parceiros</Link>}
                         {localStorage.getItem('ab-auth-session') && (
                             <>
                                 <Link to="/admin" onClick={() => setMobileMenu(false)} className="text-lg font-bold text-slate-700 py-2 border-b border-slate-100 flex items-center gap-2">
@@ -935,7 +939,7 @@ const PublicHome = ({ defaultSegment = '', forcedLang = null }) => {
                                 <li><a href="#sobre" className="hover:text-white transition-colors"><TT k="nav_about" /></a></li>
                                 <li><a href="#contato" className="hover:text-white transition-colors"><TT k="nav_contact" /></a></li>
                                 <li><Link to="/blog" className="hover:text-white transition-colors">Blog</Link></li>
-                                <li><Link to="/parceiros" className="hover:text-white transition-colors">Parceiros</Link></li>
+                                {temParceiros && <li><Link to="/parceiros" className="hover:text-white transition-colors">Parceiros</Link></li>}
                                 <li><Link to="/politica-de-privacidade" className="hover:text-white transition-colors">Política de Privacidade</Link></li>
                             </ul>
                         </div>

@@ -35,7 +35,7 @@ if (!state.creds.registered) {
   try {
     const code = await sock.requestPairingCode(PHONE);
     console.log(`\n Codigo de pareamento: ${code}`);
-    console.log(`   WhatsApp do numero +55 83 9 9106-5450:`);
+    console.log(`   WhatsApp do numero +55 83 9 9682-8008:`);
     console.log(`   Configuracoes > Dispositivos conectados > Vincular com numero de telefone`);
     console.log(`   Digite: ${code}\n`);
   } catch (e) {
@@ -50,7 +50,7 @@ sock.ev.on('connection.update', async (update) => {
     // Salva QR como HTML para abrir no browser (resolve problema de renderização no terminal)
     const html = `<!DOCTYPE html><html><body style="background:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
 <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qr)}" style="width:300px;height:300px"/>
-<p style="position:fixed;bottom:20px;font-family:sans-serif;color:#666">Escaneie com o WhatsApp do numero +55 83 9 9106-5450</p>
+<p style="position:fixed;bottom:20px;font-family:sans-serif;color:#666">Escaneie com o WhatsApp do numero +55 83 9 9682-8008</p>
 </body></html>`;
     const qrPath = join(__dir, 'qr.html');
     writeFileSync(qrPath, html);
